@@ -9,7 +9,25 @@ Minimal development environment for the [Blood](https://github.com/anomalyco/blo
 - `.zed/tasks.json` — project tasks for building, running, testing, and checking the version.
 - `main.blood` — minimal Hello World in Blood.
 - `package.blood` — Blood package manifest (`Package { ... }`) with name, version, and entry point.
+- `scripts/install.sh` — installs the allowlisted skeleton into an empty project directory.
 
+## Installing into an empty project directory
+
+From the empty directory where the new project should live, download and run the installer:
+
+```bash
+(
+  set -e
+  installer="$(mktemp)"
+  trap 'rm -f "$installer"' EXIT
+  curl -fsSL https://raw.githubusercontent.com/digi4care/bloodline-dev-skeleton/main/scripts/install.sh -o "$installer"
+  bash "$installer" my_blood_project
+)
+```
+
+Pass an optional project name; omit the final argument to derive it from the directory name. The installer normalizes the name and updates the Blood package, namespace, Dev Container name, and ignored root binary. It refuses non-empty directories, copies only the skeleton files, leaves BMad state and source Git history behind, and initializes a fresh `main` branch when needed without committing anything.
+
+Requirements: Bash, Git, and `curl`.
 ## Prerequisites
 
 - Docker must be running locally.
