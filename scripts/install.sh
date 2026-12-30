@@ -63,35 +63,36 @@ rendered_dir="$tmp_root/rendered"
 if ! git clone --quiet --depth 1 --single-branch --branch main --sparse "$source_url" "$source_dir"; then
   fail "could not fetch the skeleton from $source_url."
 fi
-if ! git -C "$source_dir" sparse-checkout set .devcontainer .zed; then
+if ! git -C "$source_dir" sparse-checkout set .devcontainer .zed src; then
   fail 'could not select the skeleton files from the source repository.'
 fi
 
-for path in .devcontainer/devcontainer.json .zed/settings.json .zed/tasks.json .gitignore README.md main.blood package.blood; do
+for path in .devcontainer/devcontainer.json .zed/settings.json .zed/tasks.json .gitignore README.md src/main.blood package.blood; do
   [ -e "$source_dir/$path" ] || fail "source skeleton is missing $path."
 done
 grep -Fq 'name: "bloodline"' "$source_dir/package.blood" || fail 'source package name is not the expected template value.'
 grep -Fq 'entry: "bloodline.main"' "$source_dir/package.blood" || fail 'source package entry is not the expected template value.'
-grep -Fq 'namespace bloodline' "$source_dir/main.blood" || fail 'source namespace is not the expected template value.'
+grep -Fq 'namespace bloodline' "$source_dir/src/main.blood" || fail 'source namespace is not the expected template value.'
 grep -Fq '"name": "Zed BloodLine"' "$source_dir/.devcontainer/devcontainer.json" || fail 'source container name is not the expected template value.'
 grep -Fxq '/bloodline' "$source_dir/.gitignore" || fail 'source ignore rules are missing the root binary template entry.'
 
-mkdir -p "$rendered_dir/.devcontainer" "$rendered_dir/.zed"
+mkdir -p "$rendered_dir/.devcontainer" "$rendered_dir/.zed" "$rendered_dir/src"
 cp -a "$source_dir/.devcontainer/." "$rendered_dir/.devcontainer/"
 cp -a "$source_dir/.zed/." "$rendered_dir/.zed/"
-cp "$source_dir/README.md" "$source_dir/main.blood" "$source_dir/package.blood" "$rendered_dir/"
+cp "$source_dir/README.md" "$source_dir/package.blood" "$rendered_dir/"
+cp "$source_dir/src/main.blood" "$rendered_dir/src/"
 sed "s|^/bloodline$|/$project_name|" "$source_dir/.gitignore" > "$rendered_dir/.gitignore"
 sed "s/bloodline/$project_name/g" "$source_dir/package.blood" > "$rendered_dir/package.blood.tmp"
 mv "$rendered_dir/package.blood.tmp" "$rendered_dir/package.blood"
-sed "s/^namespace bloodline$/namespace $project_name/" "$source_dir/main.blood" > "$rendered_dir/main.blood.tmp"
-mv "$rendered_dir/main.blood.tmp" "$rendered_dir/main.blood"
+sed "s/^namespace bloodline$/namespace $project_name/" "$source_dir/src/main.blood" > "$rendered_dir/src/main.blood.tmp"
+mv "$rendered_dir/src/main.blood.tmp" "$rendered_dir/src/main.blood"
 sed "s/\"name\": \"Zed BloodLine\"/\"name\": \"Zed $project_name\"/" "$source_dir/.devcontainer/devcontainer.json" > "$rendered_dir/.devcontainer/devcontainer.json.tmp"
 mv "$rendered_dir/.devcontainer/devcontainer.json.tmp" "$rendered_dir/.devcontainer/devcontainer.json"
 
 # Validate rendering before touching the destination.
 grep -Fq "name: \"$project_name\"" "$rendered_dir/package.blood" || fail 'could not render the package name.'
 grep -Fq "entry: \"$project_name.main\"" "$rendered_dir/package.blood" || fail 'could not render the package entry.'
-grep -Fxq "namespace $project_name" "$rendered_dir/main.blood" || fail 'could not render the Blood namespace.'
+grep -Fxq "namespace $project_name" "$rendered_dir/src/main.blood" || fail 'could not render the Blood namespace.'
 grep -Fq "\"name\": \"Zed $project_name\"" "$rendered_dir/.devcontainer/devcontainer.json" || fail 'could not render the Dev Container name.'
 grep -Fxq "/$project_name" "$rendered_dir/.gitignore" || fail 'could not render the root binary ignore entry.'
 

@@ -30,10 +30,13 @@ assert_not_contains() {
 }
 
 fixture="$tmp_root/source"
-mkdir -p "$fixture/_bmad" "$fixture/_bmad-output" "$fixture/scripts" "$fixture/.devcontainer" "$fixture/.zed"
+mkdir -p "$fixture/_bmad" "$fixture/_bmad-output" "$fixture/scripts" "$fixture/.devcontainer" "$fixture/.devcontainer-pq" "$fixture/.zed" "$fixture/src/bin"
 cp -a "$repo_root/.devcontainer/." "$fixture/.devcontainer/"
 cp -a "$repo_root/.zed/." "$fixture/.zed/"
-cp "$repo_root/.gitignore" "$repo_root/README.md" "$repo_root/main.blood" "$repo_root/package.blood" "$fixture/"
+cp -a "$repo_root/.devcontainer-pq/." "$fixture/.devcontainer-pq/"
+cp "$repo_root/src/main.blood" "$fixture/src/"
+cp "$repo_root/src/bin/pq_signing.blood" "$fixture/src/bin/"
+cp "$repo_root/.gitignore" "$repo_root/README.md" "$repo_root/package.blood" "$repo_root/PQ-SIGNING-POC.md" "$fixture/"
 printf 'private bmad fixture\n' > "$fixture/_bmad/config.toml"
 printf 'private output fixture\n' > "$fixture/_bmad-output/notes.md"
 printf 'agent rules must not ship\n' > "$fixture/AGENTS.md"
@@ -50,24 +53,30 @@ mkdir "$default_target"
   cd "$default_target"
   BLOODLINE_SKELETON_SOURCE_URL="$source_url" "$installer"
 )
-assert_file "$default_target/main.blood"
+assert_file "$default_target/src/main.blood"
 assert_file "$default_target/package.blood"
+assert_absent "$default_target/main.blood"
 assert_file "$default_target/.devcontainer/devcontainer.json"
 assert_file "$default_target/.zed/tasks.json"
 assert_contains "$default_target/package.blood" 'name: "my_blood_project"'
 assert_contains "$default_target/package.blood" 'entry: "my_blood_project.main"'
-assert_contains "$default_target/main.blood" 'namespace my_blood_project'
+assert_contains "$default_target/src/main.blood" 'namespace my_blood_project'
 assert_contains "$default_target/.devcontainer/devcontainer.json" 'Zed my_blood_project'
 assert_contains "$default_target/.gitignore" '/my_blood_project'
 git -C "$default_target" check-ignore -q --no-index my_blood_project || fail 'generated root binary is not ignored'
 git -C "$default_target" check-ignore -q --no-index build/output || fail 'build directory is not ignored'
-if git -C "$default_target" check-ignore -q --no-index main.blood; then
+git -C "$default_target" check-ignore -q --no-index target/debug/bloodline || fail 'target directory is not ignored'
+if git -C "$default_target" check-ignore -q --no-index src/main.blood; then
   fail 'Blood source file is ignored'
 fi
 assert_absent "$default_target/_bmad"
 assert_absent "$default_target/_bmad-output"
 assert_absent "$default_target/AGENTS.md"
 assert_absent "$default_target/scripts"
+assert_absent "$default_target/.devcontainer-pq"
+assert_absent "$default_target/src/bin"
+assert_absent "$default_target/pq_signing.blood"
+assert_absent "$default_target/PQ-SIGNING-POC.md"
 [ "$(git -C "$default_target" branch --show-current)" = main ] || fail 'fresh install branch is not main'
 [ -z "$(git -C "$default_target" remote)" ] || fail 'source remote leaked into installed repository'
 
@@ -79,7 +88,7 @@ mkdir "$custom_target"
   BLOODLINE_SKELETON_SOURCE_URL="$source_url" "$installer" 'Demo App'
 )
 assert_contains "$custom_target/package.blood" 'name: "demo_app"'
-assert_contains "$custom_target/main.blood" 'namespace demo_app'
+assert_contains "$custom_target/src/main.blood" 'namespace demo_app'
 
 # A non-empty destination is not modified.
 nonempty_target="$tmp_root/nonempty"

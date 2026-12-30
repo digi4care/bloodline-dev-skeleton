@@ -1,7 +1,7 @@
 Package {
     name: "bloodline"
     version: "0.1.0"
-    // Dotted namespace.function entry run by default (`bloodline` namespace in main.blood).
+    // Dotted namespace.function entry run by default (`bloodline` namespace in src/main.blood).
     entry: "bloodline.main"
     // Native vs. WASM target selection is a CLI/build option (`blood build`), not a manifest field.
 }

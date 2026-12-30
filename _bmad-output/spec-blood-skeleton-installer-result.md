@@ -28,3 +28,13 @@ Additional checks: `bash -n scripts/install.sh tests/test-install.sh` passed. Th
 ## Review
 
 Medium independent review covered the installer, tests, README, templates, and applicable project guidance. The reviewer found one P3 coverage gap for `REQ-07`; the nested-repository refusal test was added, and the full installer behavior test passed again. No other findings were reported.
+
+## Source-layout follow-up
+
+Baseline for this follow-up: `17e77f1bf356edb6d807acef5ca54627a4787b63`.
+
+- `REQ-08` / `INV-4`: executable modules now live under `src/`; `package.blood` remains the root package manifest.
+- Verification: `bash -n scripts/install.sh tests/test-install.sh tests/test-pq-signing.sh && bash tests/test-install.sh` passed. The fixture confirms the installer renders `src/main.blood`, omits `src/bin/pq_signing.blood`, and preserves package and project-name rendering.
+- Verification: in the opt-in image, `blood build` passed and `blood run` printed `hello, world`; `tests/test-pq-signing.sh` passed using `src/bin/pq_signing.blood`.
+- `blood test` still exits 2 because there are no matching Blood unit tests (`listed=0 picked=0`); the CLI integration test provides focused behavior coverage.
+- Medium independent two-pass review of this follow-up found no actionable findings. It confirmed the installer copies only `src/main.blood`, keeps the manifest at root, and excludes the POC signer.
