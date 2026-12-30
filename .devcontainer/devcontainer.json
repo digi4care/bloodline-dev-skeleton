@@ -1,0 +1,16 @@
+{
+  // Minimal Blood + Zed dev container. Open via Zed: Project: Open Remote -> Dev Container.
+  "name": "Zed BloodLine",
+  "image": "ghcr.io/jzebedee/blood-devcontainer/image:latest",
+  "customizations": {
+    "zed": {
+      // NOTE: registry availability for "blood" may vary. The official Blood repo currently
+      // ships its Zed extension from source in editors/zed/ (syntax highlighting only, no LSP wiring yet):
+      // https://github.com/anomalyco/blood/blob/dev/editors/README.md
+      "extensions": ["blood"]
+    }
+  },
+  "forwardPorts": [],
+  "postCreateCommand": ["blood", "--version"]
+  // remoteUser omitted: base image default user is used.
+}

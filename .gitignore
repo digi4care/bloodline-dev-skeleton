@@ -1,0 +1,43 @@
+# Build outputs
+target/
+build/
+out/
+*.wasm
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.pdb
+/bloodline
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Language/runtime caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage
+.coverage.*
+coverage/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+.cache/
+
+# IDE / editor caches (keep shared .zed/settings.json and .zed/tasks.json tracked)
+.idea/
+.vscode/
+.DS_Store

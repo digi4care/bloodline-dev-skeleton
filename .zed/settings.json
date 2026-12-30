@@ -1,0 +1,27 @@
+{
+  "project_panel": {
+    "dock": "right",
+    "starts_open": true
+  },
+  "terminal": {
+    "dock": "bottom",
+    "starts_open": true,
+    "shell": {
+      "program": "bash"
+    }
+  },
+  "file_types": {
+    "Blood": ["blood", "bld"]
+  },
+  "languages": {
+    "Blood": {
+      "tab_size": 4
+    }
+  }
+  // Blood language support notes (https://github.com/anomalyco/blood/blob/dev/editors/README.md):
+  // - Grammar is supplied by the official Blood Zed extension (language name `Blood`), which natively maps *.blood.
+  //   `.bld` is associated locally via Zed's `file_types` setting above; it is not native extension support.
+  // - TODO(LSP): the Blood compiler provides `blood lsp`, but the current official Zed extension does not
+  //   wire a language server yet (its docs list Zed LSP configuration as planned follow-up). Once the
+  //   extension (or Zed) supports it, configure command `blood` with args `["lsp"]` here.
+}

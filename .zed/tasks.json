@@ -1,0 +1,18 @@
+[
+  {
+    "label": "Blood: build",
+    "command": "blood build"
+  },
+  {
+    "label": "Blood: run",
+    "command": "blood run main.blood"
+  },
+  {
+    "label": "Blood: test",
+    "command": "blood test"
+  },
+  {
+    "label": "Blood: version",
+    "command": "blood --version"
+  }
+]
