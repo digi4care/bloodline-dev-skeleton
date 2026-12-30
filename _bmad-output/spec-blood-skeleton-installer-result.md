@@ -23,7 +23,7 @@ baseline_revision: "45c46b3097cf0bbf904a9a1ba9b3e50a06456e4b"
 | REQ-06 | `scripts/install.sh:63-77` | `bash tests/test-install.sh` | PASS; fetch and source-validation failures leave empty targets unchanged. |
 | REQ-07 | `scripts/install.sh:32-40` | `bash tests/test-install.sh` | PASS; nested repository target is rejected without creating files or `.git`. |
 
-Additional checks: `bash -n scripts/install.sh tests/test-install.sh` passed. The local fixture test suite passed after the final edit. Installation through the public GitHub `main` URL is **NOT VERIFIED** because this feature branch has not been pushed or merged.
+Additional checks: `bash -n scripts/install.sh tests/test-install.sh` passed. The local fixture suite passed after the final code edit. A live run of the local installer fetched the public `main` skeleton and installed a clean target successfully. The README's raw-GitHub installer URL is **NOT VERIFIED** because this feature branch has not been pushed or merged.
 
 ## Review
 
