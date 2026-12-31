@@ -1,11 +1,15 @@
 [
   {
     "label": "Blood: build",
-    "command": "blood build"
+    "command": "blood build --dev -o target/debug/bloodline"
+  },
+  {
+    "label": "Blood: build release",
+    "command": "blood build --release -o target/release/bloodline"
   },
   {
     "label": "Blood: run",
-    "command": "blood run main.blood"
+    "command": "blood run"
   },
   {
     "label": "Blood: test",
