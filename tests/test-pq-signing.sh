@@ -87,6 +87,21 @@ existing_signature_before=$(sha256sum "$existing_signature" | cut -d ' ' -f 1)
 assert_rejected bash -c 'cd "$1" && "$2" run src/bin/pq_signing.blood -- sign "$3" "$4" "$5"' _ "$repo_root" "$blood_bin" "$binary" "$private_key" "$existing_signature"
 [ "$(sha256sum "$existing_signature" | cut -d ' ' -f 1)" = "$existing_signature_before" ] || fail 'failed signing changed an existing signature path.'
 
+# A signature path created while OpenSSL is running must not be overwritten.
+race_bin="$tmp_root/race-provider"
+mkdir "$race_bin"
+cat > "$race_bin/openssl" <<'EOF'
+#!/bin/sh
+printf 'concurrent signature must remain\n' > "$BLOOD_TEST_SIGNATURE_PATH"
+dd if=/dev/zero bs=3309 count=1 2>/dev/null
+EOF
+chmod +x "$race_bin/openssl"
+raced_signature="$tmp_root/raced.sig"
+if env "PATH=$race_bin:$PATH" "BLOOD_TEST_SIGNATURE_PATH=$raced_signature" bash -c 'cd "$1" && "$2" run src/bin/pq_signing.blood -- sign "$3" "$4" "$5"' _ "$repo_root" "$blood_bin" "$binary" "$private_key" "$raced_signature" >/dev/null 2>&1; then
+  fail 'signer overwrote a signature created while OpenSSL was running'
+fi
+[ "$(cat "$raced_signature")" = 'concurrent signature must remain' ] || fail 'signer changed a signature created while OpenSSL was running.'
+
 fake_bin="$tmp_root/no-provider"
 mkdir "$fake_bin"
 printf '#!/bin/sh\nexit 127\n' > "$fake_bin/openssl"

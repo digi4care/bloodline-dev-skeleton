@@ -30,6 +30,54 @@ fn signature_command(mode: str, key_flag: str, key_path: str, binary_path: str) 
     cmd
 }
 
+fn remove_temp_signature(path: str) needs { std.sys.Fs } {
+    std.sys.Fs.remove_os(std.path.OsPath.from_str(path)) catch {
+        std.sys.IoError { .. } => {},
+    }
+}
+
+fn write_signature_exclusive(path: str, bytes: [u8]) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
+    let (pid, nonce) = std.sys.Fs.temp_seed(path)
+    let seed = std.text.concat(
+        std.text.fmt_hex_u64(pid.to_u64(), 8u64),
+        std.text.concat(".", std.text.fmt_hex_u64(nonce, 16u64)),
+    )
+    let temp_path = std.text.concat(path, std.text.concat(".blood-pq-", seed))
+
+    let fd = std.sys.Fs.open_os(std.path.OsPath.from_str(temp_path), .CreateNew) catch {
+        std.sys.IoError { kind: std.sys.IoKind.Exists, .. } => return false,
+        err => fail err,
+    }
+    std.sys.Fs.write_all(fd, bytes) catch {
+        err => {
+            std.sys.Fs.close_quiet(fd)
+            remove_temp_signature(temp_path)
+            fail err
+        },
+    }
+    std.sys.Fs.close(fd) catch {
+        err => {
+            remove_temp_signature(temp_path)
+            fail err
+        },
+    }
+    std.sys.Fs.link_os(
+        std.path.OsPath.from_str(temp_path),
+        std.path.OsPath.from_str(path),
+    ) catch {
+        std.sys.IoError { kind: std.sys.IoKind.Exists, .. } => {
+            remove_temp_signature(temp_path)
+            return false
+        },
+        err => {
+            remove_temp_signature(temp_path)
+            fail err
+        },
+    }
+    remove_temp_signature(temp_path)
+    true
+}
+
 fn sign(binary_path: str, private_key_path: str, signature_path: str) -> bool needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
     if output_path_exists(signature_path)? {
         return false
@@ -50,8 +98,7 @@ fn sign(binary_path: str, private_key_path: str, signature_path: str) -> bool ne
         return false
     }
 
-    std.sys.Fs.write_atomic(signature_path, output.stdout.view_of())?
-    true
+    write_signature_exclusive(signature_path, output.stdout.view_of())?
 }
 
 fn verify(binary_path: str, signature_path: str, public_key_path: str) -> bool needs { std.sys.Process } {

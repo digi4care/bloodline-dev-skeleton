@@ -25,7 +25,7 @@ From the empty directory where the new project should live, download and run the
 )
 ```
 
-Pass an optional project name; omit the final argument to derive it from the directory name. The installer normalizes the name and updates the Blood package, namespace, Dev Container name, and `.gitignore`. It refuses non-empty directories, copies only the skeleton files, leaves BMad state and source Git history behind, and initializes a fresh `main` branch when needed without committing anything.
+Pass an optional project name; omit the final argument to derive it from the directory name. The installer normalizes the name and updates the Blood package, namespace, Dev Container name, and `.gitignore`. Reserved Blood keywords are prefixed with `blood_` so the generated namespace remains valid. It refuses non-empty directories, copies only the skeleton files, leaves BMad state and source Git history behind, and initializes a fresh `main` branch when needed without committing anything.
 
 Requirements: Bash, Git, and `curl`.
 ## Prerequisites

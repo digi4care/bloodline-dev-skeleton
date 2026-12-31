@@ -49,6 +49,12 @@ esac
 case "$project_name" in
   con|prn|aux|nul|com[1-9]|lpt[1-9]) project_name="blood_$project_name" ;;
 esac
+case "$project_name" in
+  namespace|priv|fn|struct|enum|const|test|requires|ensures|mut|move|let|if|else|\
+  match|loop|for|recur|continue|while|return|break|region|self|true|false)
+    project_name="blood_$project_name"
+    ;;
+esac
 [ "${#project_name}" -le 128 ] || fail 'normalized project name must be at most 128 characters.'
 
 source_url=${BLOODLINE_SKELETON_SOURCE_URL:-https://github.com/digi4care/bloodline-dev-skeleton.git}

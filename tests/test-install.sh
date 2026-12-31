@@ -90,6 +90,24 @@ mkdir "$custom_target"
 assert_contains "$custom_target/package.blood" 'name: "demo_app"'
 assert_contains "$custom_target/src/main.blood" 'namespace demo_app'
 
+# Reserved Blood keywords are normalized to compilable project identifiers.
+for keyword in namespace priv fn struct enum const test requires ensures mut move let if else match loop for recur continue while return break region self true false; do
+  keyword_target="$tmp_root/keyword-$keyword"
+  expected_name="blood_$keyword"
+  mkdir "$keyword_target"
+  (
+    cd "$keyword_target"
+    BLOODLINE_SKELETON_SOURCE_URL="$source_url" "$installer" "$keyword"
+  )
+  assert_contains "$keyword_target/package.blood" "name: \"$expected_name\""
+  assert_contains "$keyword_target/package.blood" "entry: \"$expected_name.main\""
+  assert_contains "$keyword_target/src/main.blood" "namespace $expected_name"
+done
+keyword_target="$tmp_root/keyword-test"
+if command -v blood >/dev/null 2>&1; then
+  (cd "$keyword_target" && blood run) >/dev/null || fail 'installer produced an un-runnable project for a reserved keyword.'
+fi
+
 # A non-empty destination is not modified.
 nonempty_target="$tmp_root/nonempty"
 mkdir "$nonempty_target"

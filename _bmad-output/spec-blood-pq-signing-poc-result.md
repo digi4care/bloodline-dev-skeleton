@@ -13,7 +13,7 @@ baseline_revision: "17e77f1bf356edb6d807acef5ca54627a4787b63"
 | ID | Implementation | Executed Test / Command | Observed Result |
 |---|---|---|---|
 | REQ-01 | `src/bin/pq_signing.blood`; `tests/test-pq-signing.sh` | `docker run --rm -v "$PWD:/workspace" -w /workspace bloodline-dev-skeleton-pq bash tests/test-pq-signing.sh` | PASS; signs the built binary, emits a 3,309-byte detached ML-DSA-65 signature, and verifies with the explicitly supplied public key. |
-| REQ-02 | `src/bin/pq_signing.blood`; `tests/test-pq-signing.sh` | Same integration test | PASS; refuses to overwrite an existing signature, leaves no signature after failed signing, and preserves the binary. |
+| REQ-02 | `src/bin/pq_signing.blood`; `tests/test-pq-signing.sh` | Same integration test | PASS; refuses to overwrite existing signatures, including one created while OpenSSL runs, leaves no signature after failed signing, and preserves the binary. |
 | REQ-03 | `src/bin/pq_signing.blood`; `tests/test-pq-signing.sh` | Same integration test | PASS; rejects altered input, wrong key, truncated signature, and missing input/signature/public-key paths. |
 | REQ-04 | `src/bin/pq_signing.blood`; `tests/test-pq-signing.sh` | Same integration test | PASS; rejects unavailable provider and invalid private-key material without exposing key contents. |
 | REQ-05 | `scripts/install.sh`; `tests/test-install.sh`; default `.devcontainer/devcontainer.json` | `bash -n scripts/install.sh tests/test-install.sh tests/test-pq-signing.sh && bash tests/test-install.sh` | PASS; installer retains its rendering and repository behavior, places the app source at `src/main.blood`, and omits the signer, PoC docs, and opt-in PQ container. |
